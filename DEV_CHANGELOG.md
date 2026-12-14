@@ -22,7 +22,7 @@ log and release tags.
   did not initiate the update can still show HP text.
 - Text size is configurable: `scrollTextSizeMode` (`Fixed`/`Dynamic`),
   `scrollTextFixedSize` (default 48), `scrollTextMinSize`/`scrollTextMaxSize`
-  (default 16/48) and `scrollTextMaxDamage` (default 50). `fontSizeFor()`
+  (default 28/48) and `scrollTextMaxDamage` (default 50). `fontSizeFor()`
   resolves the size; fixed mode is the default, so split pool texts share one
   size. Dynamic mode scales between the bounds and reaches the maximum at the
   configured damage threshold.

@@ -78,7 +78,7 @@ All settings are **per-user** and found under **Configure Settings > Module Sett
 |---|---|---|
 | Damage Text Size | Fixed | `Fixed` uses one size for every number; `Dynamic` scales with the change |
 | Fixed Text Size (px) | 48 | Size used in `Fixed` mode |
-| Dynamic Minimum Size (px) | 16 | Smallest size in `Dynamic` mode |
+| Dynamic Minimum Size (px) | 28 | Smallest size in `Dynamic` mode |
 | Dynamic Maximum Size (px) | 48 | Largest size in `Dynamic` mode |
 | Damage for Maximum Size | 50 | Change needed for `Dynamic` mode to reach the maximum size |
 
