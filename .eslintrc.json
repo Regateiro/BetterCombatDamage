@@ -1,6 +1,8 @@
 {
+    "root": true,
     "env": {
-        "es2022": true
+        "es2022": true,
+        "node": true
     },
     "parserOptions": {
         "ecmaVersion": 2022,
@@ -11,6 +13,7 @@
         "libWrapper": "readonly",
         "game": "readonly",
         "ColorPicker": "readonly",
+        "console": "readonly",
         "setTimeout": "readonly",
         "canvas": "readonly",
         "CONST": "readonly"

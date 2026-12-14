@@ -1,0 +1,10 @@
+{
+	"name": "bettercombatdamage",
+	"private": true,
+	"type": "module",
+	"description": "Development tooling for the Better Combat Damage Foundry VTT module.",
+	"scripts": {
+		"lint": "make lint",
+		"test": "make test"
+	}
+}
