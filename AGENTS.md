@@ -37,6 +37,8 @@ The module targets the fork as of **dnd5e 2.4.39** (manifest minimum 2.4.4).
 
 ## Dev Commands
 
+Run `npm ci` once to install the development tooling (ESLint, Prettier).
+
 ```bash
 make lint        # Lint JS files with ESLint
 make format      # Format JS/JSON/workflow files with Prettier
