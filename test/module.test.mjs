@@ -88,25 +88,33 @@ describe("module lifecycle", () => {
 	it("registers every setting on init", () => {
 		fireOnce("init");
 
-		assert.deepEqual(registeredSettings.map((s) => s.key), [
-			"scrollTextEnabled",
-			"scrollTextSizeMode",
-			"scrollTextFixedSize",
-			"scrollTextMinSize",
-			"scrollTextMaxSize",
-			"scrollTextMaxDamage",
-			"hitPointsEnabled",
-			"legendaryResistanceEnabled",
-		]);
-		assert.deepEqual(colorSettings.map((s) => s.key), [
-			"hitPointsDamageColor",
-			"hitPointsHealingColor",
-			"tempHitPointsColor",
-			"armorMasteryPointsColor",
-			"legendaryResistanceColor",
-		]);
+		assert.deepEqual(
+			registeredSettings.map((s) => s.key),
+			[
+				"scrollTextEnabled",
+				"scrollTextSizeMode",
+				"scrollTextFixedSize",
+				"scrollTextMinSize",
+				"scrollTextMaxSize",
+				"scrollTextMaxDamage",
+				"hitPointsEnabled",
+				"legendaryResistanceEnabled",
+			],
+		);
+		assert.deepEqual(
+			colorSettings.map((s) => s.key),
+			[
+				"hitPointsDamageColor",
+				"hitPointsHealingColor",
+				"tempHitPointsColor",
+				"armorMasteryPointsColor",
+				"legendaryResistanceColor",
+			],
+		);
 		assert.equal(
-			[...registeredSettings, ...colorSettings].every((s) => s.id === "bettercombatdamage" && s.cfg.scope === "client"),
+			[...registeredSettings, ...colorSettings].every(
+				(s) => s.id === "bettercombatdamage" && s.cfg.scope === "client",
+			),
 			true,
 		);
 	});
@@ -151,13 +159,14 @@ describe("module lifecycle", () => {
 
 		fire("updateActor", actor, DAMAGE, DAMAGE_DELTAS);
 
-		assert.deepEqual(texts.map((t) => t.text), ["-2", "-2", "-10", "-3"]);
-		assert.deepEqual(texts.map((t) => t.options.fill), [
-			"#888888FF",
-			"#00FFFFFF",
-			"#FF0000FF",
-			"#FFB300FF",
-		]);
+		assert.deepEqual(
+			texts.map((t) => t.text),
+			["-2", "-2", "-10", "-3"],
+		);
+		assert.deepEqual(
+			texts.map((t) => t.options.fill),
+			["#888888FF", "#00FFFFFF", "#FF0000FF", "#FFB300FF"],
+		);
 		assert.deepEqual(delays, [0, 750, 1500, 2250]);
 		assert.equal(ActorUtils._preUpdateValues.size, 0, "snapshot consumed even when deltas are supplied");
 	});
@@ -170,7 +179,10 @@ describe("module lifecycle", () => {
 		fire("preUpdateActor", actor, payload);
 		fire("updateActor", actor, payload, undefined);
 
-		assert.deepEqual(texts.map((t) => t.text), ["+8"]);
+		assert.deepEqual(
+			texts.map((t) => t.text),
+			["+8"],
+		);
 		assert.equal(texts[0].options.fill, "#00FF00FF", "healing uses the healing color");
 	});
 
@@ -190,12 +202,15 @@ describe("module lifecycle", () => {
 		fire("preUpdateActor", actor, rest);
 		fire("updateActor", actor, rest, undefined);
 
-		assert.deepEqual(texts.map((t) => t.text), ["+5", "-2", "+20"], "AHP, reset THP and HP");
-		assert.deepEqual(texts.map((t) => t.options.fill), [
-			"#888888FF",
-			"#00FFFFFF",
-			"#00FF00FF",
-		]);
+		assert.deepEqual(
+			texts.map((t) => t.text),
+			["+5", "-2", "+20"],
+			"AHP, reset THP and HP",
+		);
+		assert.deepEqual(
+			texts.map((t) => t.options.fill),
+			["#888888FF", "#00FFFFFF", "#00FF00FF"],
+		);
 		assert.equal(ActorUtils._preUpdateValues.size, 0, "snapshot consumed by the rest update");
 	});
 
@@ -206,7 +221,10 @@ describe("module lifecycle", () => {
 
 		fire("updateActor", actor, {}, { dhp: -5 });
 
-		assert.deepEqual(texts.map((t) => t.text), ["-5"]);
+		assert.deepEqual(
+			texts.map((t) => t.text),
+			["-5"],
+		);
 		assert.equal(texts[0].options.fill, "#FF0000FF", "a negative dhp is damage");
 	});
 
@@ -219,7 +237,10 @@ describe("module lifecycle", () => {
 
 		fire("updateActor", actor, {}, { dhp: 7 });
 
-		assert.deepEqual(texts.map((t) => t.text), ["+7"]);
+		assert.deepEqual(
+			texts.map((t) => t.text),
+			["+7"],
+		);
 		assert.equal(texts[0].options.fill, "#00FF00FF", "a positive dhp is healing");
 	});
 
@@ -230,7 +251,11 @@ describe("module lifecycle", () => {
 		fire("preUpdateActor", actor, DAMAGE);
 		fire("updateActor", actor, DAMAGE, DAMAGE_DELTAS);
 
-		assert.equal(texts.some((t) => t.text === "-30"), false, "raw dhp of -30 is not displayed");
+		assert.equal(
+			texts.some((t) => t.text === "-30"),
+			false,
+			"raw dhp of -30 is not displayed",
+		);
 		assert.equal(texts[2].text, "-10", "the resolved HP delta wins");
 	});
 
@@ -240,7 +265,10 @@ describe("module lifecycle", () => {
 
 		// dhp is the pre-absorption damage; deltas.hp is the net HP change
 		fire("updateActor", actor, {}, { dhp: -30, deltas: { hp: -4 } });
-		assert.deepEqual(texts.map((t) => t.text), ["-4"]);
+		assert.deepEqual(
+			texts.map((t) => t.text),
+			["-4"],
+		);
 		assert.equal(texts[0].options.fill, "#FF0000FF", "a negative net delta is damage");
 
 		reset();
@@ -286,7 +314,10 @@ describe("module lifecycle", () => {
 			fire("updateActor", actor, DAMAGE, DAMAGE_DELTAS);
 
 			// DAMAGE_DELTAS: AHP -2, THP -2, HP -10, FP -3 against a 20-damage threshold.
-			assert.deepEqual(texts.map((t) => Math.round(t.options.fontSize * 100) / 100), [15, 15, 35, 17.5]);
+			assert.deepEqual(
+				texts.map((t) => Math.round(t.options.fontSize * 100) / 100),
+				[15, 15, 35, 17.5],
+			);
 		} finally {
 			store.set("scrollTextSizeMode", ScrollTextSizeMode.FIXED);
 			store.set("scrollTextMinSize", 16);
@@ -314,7 +345,11 @@ describe("module lifecycle", () => {
 		fire("preUpdateActor", actor, DAMAGE);
 		fire("updateActor", actor, DAMAGE, undefined);
 
-		assert.deepEqual(texts.map((t) => t.text), ["-3"], "only the fortitude pool remains");
+		assert.deepEqual(
+			texts.map((t) => t.text),
+			["-3"],
+			"only the fortitude pool remains",
+		);
 		store.set("hitPointsEnabled", true);
 	});
 

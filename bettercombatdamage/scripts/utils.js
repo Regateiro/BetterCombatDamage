@@ -34,8 +34,7 @@ export const RESOURCES = Object.freeze([
 		path: "system.attributes.hp.value",
 		read: (system) => system.attributes?.hp?.value,
 		enabled: (settings) => settings.hitPointsEnabled,
-		color: (settings, delta) =>
-			delta < 0 ? settings.hitPointsDamageColor : settings.hitPointsHealingColor,
+		color: (settings, delta) => (delta < 0 ? settings.hitPointsDamageColor : settings.hitPointsHealingColor),
 	},
 	{
 		key: "fp",
@@ -91,13 +90,10 @@ function clampFontSize(value, fallback) {
  * @param {number} [config.maxDamage=50] - Change needed to reach `maxSize`.
  * @returns {number} Font size in pixels.
  */
-export function fontSizeFor(diff, {
-	dynamic = false,
-	fixedSize = DEFAULT_FONT_SIZE,
-	minSize = 16,
-	maxSize = 48,
-	maxDamage = 50,
-} = {}) {
+export function fontSizeFor(
+	diff,
+	{ dynamic = false, fixedSize = DEFAULT_FONT_SIZE, minSize = 16, maxSize = 48, maxDamage = 50 } = {},
+) {
 	if (!dynamic) {
 		return clampFontSize(fixedSize, DEFAULT_FONT_SIZE);
 	}
@@ -110,7 +106,7 @@ export function fontSizeFor(diff, {
 
 	const threshold = Math.max(1, Number(maxDamage) || 1);
 	const pct = Math.min(Math.abs(Number(diff) || 0) / threshold, 1);
-	return min + ((max - min) * pct);
+	return min + (max - min) * pct;
 }
 
 /**
@@ -165,7 +161,12 @@ export class ActorUtils {
 
 			// Render the difference on top of the active tokens after a set delay
 			setTimeout(
-				() => canvas.interface.createScrollingText(t.center, diff.signedString(), scrollingTextStyle(color, fontSize)),
+				() =>
+					canvas.interface.createScrollingText(
+						t.center,
+						diff.signedString(),
+						scrollingTextStyle(color, fontSize),
+					),
 				delay,
 			);
 		}

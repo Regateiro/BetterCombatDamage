@@ -40,7 +40,10 @@ function deltasFor(actor, payload) {
 
 describe("RESOURCES", () => {
 	it("keeps the documented display order", () => {
-		assert.deepEqual(RESOURCES.map((resource) => resource.key), ["ahp", "thp", "hp", "fp"]);
+		assert.deepEqual(
+			RESOURCES.map((resource) => resource.key),
+			["ahp", "thp", "hp", "fp"],
+		);
 	});
 
 	it("gates the fortitude point pool separately from hit points", () => {
@@ -85,16 +88,25 @@ describe("ActorUtils.getDataValue", () => {
 	});
 
 	it("reads a nested path", () => {
-		assert.equal(ActorUtils.getDataValue({ system: { attributes: { hp: { value: 7 } } } }, "system.attributes.hp.value"), 7);
+		assert.equal(
+			ActorUtils.getDataValue({ system: { attributes: { hp: { value: 7 } } } }, "system.attributes.hp.value"),
+			7,
+		);
 	});
 
 	it("returns undefined for a missing path or a non-object intermediate", () => {
 		assert.equal(ActorUtils.getDataValue({}, "system.attributes.hp.value"), undefined);
-		assert.equal(ActorUtils.getDataValue({ system: { attributes: { hp: 4 } } }, "system.attributes.hp.value"), undefined);
+		assert.equal(
+			ActorUtils.getDataValue({ system: { attributes: { hp: 4 } } }, "system.attributes.hp.value"),
+			undefined,
+		);
 	});
 
 	it("returns null when the leaf is explicitly null", () => {
-		assert.equal(ActorUtils.getDataValue({ system: { attributes: { hp: { value: null } } } }, "system.attributes.hp.value"), null);
+		assert.equal(
+			ActorUtils.getDataValue({ system: { attributes: { hp: { value: null } } } }, "system.attributes.hp.value"),
+			null,
+		);
 	});
 });
 

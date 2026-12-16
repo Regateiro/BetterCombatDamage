@@ -118,18 +118,20 @@ test/
 ### Commands
 
 ```bash
-make lint        # Lint JS files with ESLint
-make test        # Run the unit tests with node:test
-make compress    # Create module.zip for distribution
-make install     # Compress + install to local FoundryVTT Data/modules/
-make clean       # Remove module.zip
+make lint         # Lint JS files with ESLint
+make format       # Format JS/JSON/workflow files with Prettier
+make format-check # Check formatting without writing
+make test         # Run the unit tests with node:test
+make compress     # Create module.zip for distribution
+make install      # Compress + install to local FoundryVTT Data/modules/
+make clean        # Remove module.zip
 ```
 
 `INSTALL_PATH` can be overridden without editing the Makefile, e.g.
 `make install INSTALL_PATH=/path/to/FoundryVTT/Data/modules/bettercombatdamage`.
 
-CI (`.github/workflows/ci.yml`) runs `make lint`, `make test` and `make compress` on
-every push to `master` and on every pull request.
+CI (`.github/workflows/ci.yml`) runs `make lint`, `make format-check`, `make test` and
+`make compress` on every push to `master` and on every pull request.
 
 Releases are automated by `.github/workflows/release.yml`: push a `v*` tag whose
 version matches `bettercombatdamage/module.json` (e.g. `v1.4.0`), and the workflow

@@ -4,13 +4,19 @@ MODULE_FILES := $(MODULE_DIR)/module.json $(MODULE_DIR)/scripts
 MODULE_VERSION := $(shell python3 -c "import json; print(json.load(open('$(MODULE_DIR)/module.json'))['version'])")
 RELEASE_TAG := v$(MODULE_VERSION)
 
-.PHONY: lint test compress install clean release
+.PHONY: lint format format-check test compress install clean release
 
 lint:
-	npx --yes eslint@8.57.1 --ext .js,.mjs $(MODULE_DIR)/scripts/ test/ --config .eslintrc.json
+	npm run lint
+
+format:
+	npm run format
+
+format-check:
+	npm run format:check
 
 test:
-	node --test test/*.test.mjs
+	npm run test
 
 compress:
 	rm -f module.zip

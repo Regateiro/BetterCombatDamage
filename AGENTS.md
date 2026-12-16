@@ -38,7 +38,9 @@ The module targets the fork as of **dnd5e 2.4.39** (manifest minimum 2.4.4).
 ## Dev Commands
 
 ```bash
-make lint        # Lint JS files
+make lint        # Lint JS files with ESLint
+make format      # Format JS/JSON/workflow files with Prettier
+make format-check # Check formatting without writing
 make test        # Run unit tests (node --test, no Foundry required)
 make compress    # Create module.zip
 make install     # Compress + install to FoundryVTT Data/modules/
@@ -57,7 +59,9 @@ make clean       # Remove module.zip
 - `.github/workflows/ci.yml` - CI on branches/PRs: lint, test, package
 - `.github/workflows/release.yml` - Release on `v*` tags: lint, test, package, publish
 - `CHANGELOG.md` - Keep a Changelog style history
-- `package.json` - Development tooling only (ES module type for `node --test`)
+- `package.json` / `package-lock.json` - Development tooling (ESLint, Prettier, `node --test`)
+- `eslint.config.js` - Flat ESLint config
+- `.prettierrc.json` - Prettier formatting config
 
 ## Requirements
 
@@ -67,24 +71,20 @@ make clean       # Remove module.zip
 
 ## CI and releases
 
-- CI runs `make lint`, `make test` and `make compress` on pushes to `master` and
-  on pull requests.
+- CI runs `make lint`, `make format-check`, `make test` and `make compress` on
+  pushes to `master` and on pull requests.
 - Releases are automated: pushing a **`v*` tag** (e.g. `v1.4.0`) runs the release
   workflow, which fails if `bettercombatdamage/module.json` version does not match
   the tag (tag without the leading `v`). It then lints, tests, packages
   `module.zip`, writes a release copy of the manifest with tag-specific
   `download`/`manifest` URLs, and publishes the GitHub release with both files.
-- There is no `npm ci` step: the Makefile uses `npx --yes eslint@8.57.1` and
-  `node --test`, so Node 20 alone is enough.
-- Both workflows expect `make` targets from the repository root.
+- Both workflows install dependencies with `npm ci` and expect `make` targets
+  from the repository root.
+- Lint/format tooling is declared in `package.json` (`eslint`, `@eslint/js`,
+  `globals`, `prettier`); `node_modules/` is ignored by `.gitignore`.
 
 ## Notes
 
-> **Operational warning:** `test/`, `package.json` and `.github/` are currently
-> **untracked** in git. They must be committed (and pushed) for CI and the
-> release workflow to see them. `node_modules/` is ignored by `.gitignore`.
-
-- CI runs `make lint`, `make test` and `make compress`.
 - Tests use `node --test` and need no Foundry globals.
 - Settings are client-scoped.
 - Uses lib-wrapper to override `_displayScrollingDamage` with a no-op. This is

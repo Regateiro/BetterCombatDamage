@@ -4,7 +4,15 @@
 	"type": "module",
 	"description": "Development tooling for the Better Combat Damage Foundry VTT module.",
 	"scripts": {
-		"lint": "make lint",
-		"test": "make test"
+		"lint": "eslint .",
+		"format": "prettier --write \"bettercombatdamage/scripts/**/*.js\" \"test/**/*.mjs\" \"*.{js,json}\" \".github/workflows/*.yml\"",
+		"format:check": "prettier --check \"bettercombatdamage/scripts/**/*.js\" \"test/**/*.mjs\" \"*.{js,json}\" \".github/workflows/*.yml\"",
+		"test": "node --test test/*.test.mjs"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.17.0",
+		"globals": "^17.15.0",
+		"prettier": "^3.10.3"
 	}
 }

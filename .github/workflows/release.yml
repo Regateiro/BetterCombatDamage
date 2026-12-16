@@ -1,82 +1,89 @@
 name: Release Creation
 
 on:
-  push:
-    tags:
-      - "v*"
-  workflow_dispatch:
+    push:
+        tags:
+            - "v*"
+    workflow_dispatch:
 
 permissions:
-  contents: write
+    contents: write
 
 jobs:
-  release:
-    name: Build and publish release
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out
-        uses: actions/checkout@v4
+    release:
+        name: Build and publish release
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out
+              uses: actions/checkout@v4
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+            - name: Set up Node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: "npm"
 
-      # Derive the version from the tag (v1.4.0 -> 1.4.0) and fail early when the
-      # workflow was not dispatched from a tag.
-      - name: Derive version from tag
-        id: version
-        run: |
-          if [[ "${{ github.ref_type }}" != "tag" ]]; then
-            echo "::error::A release must run from a tag, got ref type '${{ github.ref_type }}'."
-            exit 1
-          fi
-          TAG_NAME="${GITHUB_REF_NAME}"
-          if [[ ! "$TAG_NAME" =~ ^v[0-9] ]]; then
-            echo "::error::A release must run from a v* tag, got '$TAG_NAME'."
-            exit 1
-          fi
-          echo "tag=$TAG_NAME" >> "$GITHUB_OUTPUT"
-          echo "version=${TAG_NAME#v}" >> "$GITHUB_OUTPUT"
+            - name: Install dependencies
+              run: npm ci
 
-      - name: Verify manifest version matches tag
-        run: |
-          MANIFEST_VERSION="$(jq -r '.version' bettercombatdamage/module.json)"
-          if [[ "$MANIFEST_VERSION" != "${{ steps.version.outputs.version }}" ]]; then
-            echo "::error::bettercombatdamage/module.json version ($MANIFEST_VERSION) does not match tag ${{ steps.version.outputs.tag }}."
-            echo "Bump the manifest version, commit it and push the tag again."
-            exit 1
-          fi
+            # Derive the version from the tag (v1.4.0 -> 1.4.0) and fail early when the
+            # workflow was not dispatched from a tag.
+            - name: Derive version from tag
+              id: version
+              run: |
+                  if [[ "${{ github.ref_type }}" != "tag" ]]; then
+                    echo "::error::A release must run from a tag, got ref type '${{ github.ref_type }}'."
+                    exit 1
+                  fi
+                  TAG_NAME="${GITHUB_REF_NAME}"
+                  if [[ ! "$TAG_NAME" =~ ^v[0-9] ]]; then
+                    echo "::error::A release must run from a v* tag, got '$TAG_NAME'."
+                    exit 1
+                  fi
+                  echo "tag=$TAG_NAME" >> "$GITHUB_OUTPUT"
+                  echo "version=${TAG_NAME#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Lint
-        run: make lint
+            - name: Verify manifest version matches tag
+              run: |
+                  MANIFEST_VERSION="$(jq -r '.version' bettercombatdamage/module.json)"
+                  if [[ "$MANIFEST_VERSION" != "${{ steps.version.outputs.version }}" ]]; then
+                    echo "::error::bettercombatdamage/module.json version ($MANIFEST_VERSION) does not match tag ${{ steps.version.outputs.tag }}."
+                    echo "Bump the manifest version, commit it and push the tag again."
+                    exit 1
+                  fi
 
-      - name: Test
-        run: make test
+            - name: Lint
+              run: make lint
 
-      - name: Package
-        run: make compress
+            - name: Check formatting
+              run: make format-check
 
-      # Write a release copy of the manifest (the packaged module keeps the generic
-      # "latest" URLs) pointing at this release's zip.
-      - name: Rewrite release manifest
-        run: |
-          jq \
-            --arg download "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/module.zip" \
-            --arg manifest "https://github.com/${{ github.repository }}/releases/latest/download/module.json" \
-            '.download = $download | .manifest = $manifest' \
-            bettercombatdamage/module.json > module.json
+            - name: Test
+              run: make test
 
-      - name: Publish release
-        uses: ncipollo/release-action@v1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          tag: ${{ steps.version.outputs.tag }}
-          name: ${{ steps.version.outputs.tag }}
-          body: |
-            **Installation:** use the manifest URL
-            https://github.com/${{ github.repository }}/releases/latest/download/module.json
-          draft: false
-          prerelease: false
-          allowUpdates: true
-          artifacts: "./module.zip, ./module.json"
+            - name: Package
+              run: make compress
+
+            # Write a release copy of the manifest (the packaged module keeps the generic
+            # "latest" URLs) pointing at this release's zip.
+            - name: Rewrite release manifest
+              run: |
+                  jq \
+                    --arg download "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/module.zip" \
+                    --arg manifest "https://github.com/${{ github.repository }}/releases/latest/download/module.json" \
+                    '.download = $download | .manifest = $manifest' \
+                    bettercombatdamage/module.json > module.json
+
+            - name: Publish release
+              uses: ncipollo/release-action@v1
+              with:
+                  token: ${{ secrets.GITHUB_TOKEN }}
+                  tag: ${{ steps.version.outputs.tag }}
+                  name: ${{ steps.version.outputs.tag }}
+                  body: |
+                      **Installation:** use the manifest URL
+                      https://github.com/${{ github.repository }}/releases/latest/download/module.json
+                  draft: false
+                  prerelease: false
+                  allowUpdates: true
+                  artifacts: "./module.zip, ./module.json"

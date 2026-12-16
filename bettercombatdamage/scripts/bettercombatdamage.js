@@ -13,8 +13,7 @@ const SCROLLING_DAMAGE_TARGET = "CONFIG.Actor.documentClass.prototype._displaySc
  */
 function shouldProcessUpdates() {
 	const mode = BCDSettings.scrollTextEnabled;
-	return mode === ScrollTextMode.ALWAYS
-		|| (mode === ScrollTextMode.COMBAT && !!game.combat?.isActive);
+	return mode === ScrollTextMode.ALWAYS || (mode === ScrollTextMode.COMBAT && !!game.combat?.isActive);
 }
 
 /**
