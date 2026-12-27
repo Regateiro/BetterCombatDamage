@@ -4,6 +4,17 @@ Technical notes for maintainers. Player- and GM-facing notes live in
 [CHANGELOG.md](CHANGELOG.md). Older technical history is available in the git
 log and release tags.
 
+## [1.4.1] - 2026-12-27
+
+### Changed
+
+- Updated dnd5e relationship verification to 2.4.41.
+- Integration note: the parent system now includes `deltas` in update options
+  for `applyTempHP`, `_rest`, critical death-save revival and advancement
+  completion. The module's existing `opts.deltas` path consumes these on every
+  client without changing module event logic.
+- Added a `make check` target combining lint, format-check and unit tests.
+
 ## [1.4.0] - 2026-12-13
 
 ### Added

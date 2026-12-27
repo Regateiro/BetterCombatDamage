@@ -4,7 +4,7 @@ MODULE_FILES := $(MODULE_DIR)/module.json $(MODULE_DIR)/scripts
 MODULE_VERSION := $(shell python3 -c "import json; print(json.load(open('$(MODULE_DIR)/module.json'))['version'])")
 RELEASE_TAG := v$(MODULE_VERSION)
 
-.PHONY: lint format format-check test compress install clean release
+.PHONY: lint format format-check test check compress install clean release
 
 lint:
 	npm run lint
@@ -17,6 +17,8 @@ format-check:
 
 test:
 	npm run test
+
+check: lint format-check test
 
 compress:
 	rm -f module.zip

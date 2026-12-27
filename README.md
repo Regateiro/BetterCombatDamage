@@ -35,8 +35,8 @@ A [FoundryVTT](https://foundryvtt.com/) module for **Sieg5e** (a modified D&D 5e
 | | Min | Verified |
 |---|---|---|
 | **FoundryVTT** | 10.303 | 10.303 |
-| **dnd5e system** | 2.4.4 | 2.4.39 |
-| **Sieg5e system** | 2.4.39 | 2.4.39 |
+| **dnd5e system** | 2.4.4 | 2.4.41 |
+| **Sieg5e system** | 2.4.4 | 2.4.41 |
 
 > **Note:** this module is built and tested against the **Sieg5e** fork, which adds
 > multi-layer damage absorption. It relies on two fields that the fork introduces
@@ -124,6 +124,7 @@ make lint         # Lint JS files with ESLint
 make format       # Format JS/JSON/workflow files with Prettier
 make format-check # Check formatting without writing
 make test         # Run the unit tests with node:test
+make check        # Lint + format-check + tests
 make compress     # Create module.zip for distribution
 make install      # Compress + install to local FoundryVTT Data/modules/
 make clean        # Remove module.zip
@@ -136,7 +137,7 @@ CI (`.github/workflows/ci.yml`) runs `make lint`, `make format-check`, `make tes
 `make compress` on every push to `master` and on every pull request.
 
 Releases are automated by `.github/workflows/release.yml`: push a `v*` tag whose
-version matches `bettercombatdamage/module.json` (e.g. `v1.4.0`), and the workflow
+version matches `bettercombatdamage/module.json` (e.g. `v1.4.1`), and the workflow
 lints, tests, packages `module.zip`, rewrites the release manifest and publishes the
 GitHub release with both files attached.
 
@@ -148,7 +149,7 @@ The module entry point (`bettercombatdamage.js`) registers three hooks:
 
 2. **`preUpdateActor`** — Calls `ActorUtils.capturePreUpdateValues(actor, data)` to snapshot only the resources the update payload touches (HP, THP, AHP and/or FP) into a static `Map` before the update is applied. This hook only fires **on the client that initiated the update**, and only when the module is active, so the snapshot is a fallback rather than the primary source of deltas.
 
-3. **`updateActor`** — Prefers `opts.deltas`, the signed before/after values the Sieg5e system attaches to `applyDamage` updates (`{dhp, deltas: {thp, hp, fp, ahp}}`). If absent, it uses `opts.dhp`, which is the HP change reported by short-rest hit-die rolls (`rollHitDie`); for `applyDamage`, `dhp` is the pre-absorption/pre-clamp amount and is never used because `deltas` is always present. Both travel with the update, so every client receives them. Updates that carry neither (sheet edits, rest recovery) fall back to `ActorUtils.computeDeltas(stored, data)` using the snapshot. Rest recovery is a single `_rest` update with no options, so it shows HP, AHP and a negative THP (the long-rest temp HP reset) only on the client that rested. The snapshot is always consumed, then each changed resource is displayed with a 750ms stagger and the configured text size.
+3. **`updateActor`** — Prefers `opts.deltas`, the signed before/after values the updated Sieg5e system attaches to `applyDamage`, temporary HP updates, rests (`_rest`), critical death-save revival and advancement completion. In particular, rests now broadcast HP/AHP recovery and the long-rest THP reset so every client displays them. If `deltas` is absent, the module uses `opts.dhp`, which is the HP change reported by short-rest hit-die rolls (`rollHitDie`); for `applyDamage`, `dhp` is the pre-absorption/pre-clamp amount and is never used because `deltas` is always present. Updates that carry neither (for example manual sheet edits or third-party updates without deltas) fall back to `ActorUtils.computeDeltas(stored, data)` using the local snapshot. The snapshot is always consumed, then each changed resource is displayed with a 750ms stagger and the configured text size.
 
 All resource logic lives in `RESOURCES` (`utils.js`), a table describing every displayable resource: its update path, how to read it before the update, the setting that gates it, and how to colour it. Display order is the table order: **AHP → THP → HP → FP**. Adding a resource means adding one entry plus its settings.
 
@@ -164,7 +165,7 @@ All resource logic lives in `RESOURCES` (`utils.js`), a table describing every d
 
 - **Suppressing the default text is unconditional.** `_displayScrollingDamage` is overridden as soon as the module initializes, regardless of the *Enable Damage Scrolling Text* mode. With the module disabled — or in *Combat Only* mode outside combat — no scrolling damage text is shown at all. This is intentional: the module is the sole provider.
 - **Deltas, not raw amounts.** The module displays the actual before/after difference rather than the incoming damage number, so overkill is reported as the HP that was really lost (a 50-damage hit on a 10 HP creature shows `-10`).
-- **Every client sees option text.** Deltas come from the update options the system broadcasts (`opts.deltas` for `applyDamage`, `opts.dhp` for hit-die rolls), so the text appears for everyone watching. Updates that carry neither (sheet edits, rest recovery) fall back to a local snapshot, which only the client that made the change has; a long rest's temp HP reset is therefore visible only to the resting client.
+- **Every client sees option text.** Deltas come from the update options the system broadcasts (`opts.deltas` for damage, temporary HP, rests, critical death-save revival and advancement completion; `opts.dhp` for hit-die rolls), so the text appears for everyone watching, including rest recovery and long-rest temp HP resets. Updates that carry neither (for example manual sheet edits or third-party updates without deltas) fall back to a local snapshot, which only the client that made the change has.
 - **Text size is configurable.** Fixed mode uses one size (default 48 px) for every number, which keeps split pool text consistent. Dynamic mode scales between the configured minimum and maximum and reaches the maximum once the change reaches the configured damage threshold.
 - **Hidden tokens are skipped.** No text is drawn for tokens the client cannot see, matching the system's behaviour.
 
